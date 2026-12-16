@@ -115,18 +115,6 @@ function get_notebook_index( $taxonomy, $show_years, $count ) {
     return '';
   }
 
-  // Partition without re-sorting, preserving alphabetical order within each group.
-  $text_terms  = array();
-  $emoji_terms = array();
-  foreach ( $terms as $term ) {
-    if ( preg_match( '/^\s*(?:\p{Extended_Pictographic}|[\x{1F1E6}-\x{1F1FF}]|[#*0-9]\x{FE0F}?\x{20E3})/u', html_entity_decode( $term->name, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ) {
-      $emoji_terms[] = $term;
-    } else {
-      $text_terms[] = $term;
-    }
-  }
-  $terms = array_merge( $text_terms, $emoji_terms );
-
   ob_start();
   ?>
   <div class="termindex">
