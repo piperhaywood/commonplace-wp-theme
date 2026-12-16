@@ -14,7 +14,7 @@ To install the theme, compress the compiled theme folder `/commonplace-theme` an
 
 The shortcode `[notebooksearch]` displays a search form.
 
-The shortcode `[notebookindex]` displays a left-aligned, paragraph-width wrapping cloud of tag and category pills with post counts, ordered alphabetically with emoji-led terms grouped at the end. Use `taxonomy` to select other taxonomies and `count` to set the minimum post count, for example `[notebookindex taxonomy="category" count="2"]`. Defaults are `taxonomy="post_tag, category" count="1"`. Post formats and year links are omitted; the legacy `years` attribute is accepted but has no effect.
+The shortcode `[notebookindex]` displays a left-aligned, paragraph-width wrapping cloud of tag and category pills with post counts, ordered alphabetically by WordPress. Use `taxonomy` to select other taxonomies and `count` to set the minimum post count, for example `[notebookindex taxonomy="category" count="2"]`. Defaults are `taxonomy="post_tag, category" count="1"`. Post formats and year links are omitted; the legacy `years` attribute is accepted but has no effect.
 
 The shortcode `[notebooklist]` displays a chronological list of posts in batches
 of 50. “Load more posts” appends the next batch; without JavaScript, a “Next posts”

@@ -82,14 +82,6 @@ try {
 
   $index = get_notebook_index( array( 'post_tag', 'category', 'post_format' ), false, 1 );
   $check( false !== strpos( $index, '<ul role="list">' ), 'Explicit index list semantics missing.' );
-  $emoji_seen = false;
-  preg_match_all( '/<a[^>]*>(.*?)<span class="term__count"/s', $index, $cloud_names );
-  foreach ( $cloud_names[1] as $cloud_name ) {
-    $name = html_entity_decode( wp_strip_all_tags( $cloud_name ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-    $emoji = cp_term_starts_with_emoji( $name );
-    $check( ! $emoji_seen || $emoji, 'Text term follows an emoji term in the cloud.' );
-    $emoji_seen = $emoji_seen || $emoji;
-  }
   $check( false === strpos( $index, '<h2' ), 'Index should not include letter headings.' );
   $check( false === strpos( get_notebook_index( array( 'post_tag' ), true, 1 ), 'termgroup' ), 'Index should remain a flat cloud with legacy years enabled.' );
   $document = new DOMDocument();
@@ -101,7 +93,7 @@ try {
   // Inject explicit fixtures without saving terms or depending on site content.
   $seed = get_terms( array( 'taxonomy' => 'post_tag', 'number' => 1 ) )[0];
   $fixtures = array();
-  foreach ( array( '🐚', '&#x1f331;', '&#11088;', '🇬🇧', '1️⃣', ' ☕', 'Alpha fixture', 'Zulu fixture' ) as $name ) {
+  foreach ( array( 'Alpha fixture', '🐚', '&#x1f331;', 'Zulu fixture', '&#11088;' ) as $name ) {
     $fixture = clone $seed;
     $fixture->name = $name;
     $fixture->count = 5;
@@ -111,9 +103,11 @@ try {
   add_filter( 'get_terms', $fixture_filter );
   try {
     $fixture_html = get_notebook_index( array( 'post_tag' ), true, 1 );
-    $check( strpos( $fixture_html, 'Alpha fixture' ) < strpos( $fixture_html, 'Zulu fixture' ), 'Text order changed.' );
-    foreach ( array( '🐚', '&#x1f331;', '&#11088;', '🇬🇧', '1️⃣', ' ☕' ) as $emoji_name ) {
-      $check( strpos( $fixture_html, 'Zulu fixture' ) < strpos( $fixture_html, $emoji_name ), 'Literal or encoded emoji did not move to the end.' );
+    $previous_position = -1;
+    foreach ( $fixtures as $fixture ) {
+      $position = strpos( $fixture_html, $fixture->name );
+      $check( false !== $position && $position > $previous_position, 'Index must preserve the term order returned by WordPress, including emoji.' );
+      $previous_position = $position;
     }
     $check( false !== strpos( $fixture_html, 'Tag: Alpha fixture, 5 posts' ), 'Cloud taxonomy label missing.' );
     $check( '' === get_notebook_index( array( 'post_tag' ), false, 6 ), 'Count threshold should produce no empty cloud.' );
