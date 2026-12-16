@@ -86,7 +86,7 @@ try {
   preg_match_all( '/<a[^>]*>(.*?)<span class="term__count"/s', $index, $cloud_names );
   foreach ( $cloud_names[1] as $cloud_name ) {
     $name = html_entity_decode( wp_strip_all_tags( $cloud_name ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-    $emoji = preg_match( '/^\s*(?:\p{Extended_Pictographic}|[\x{1F1E6}-\x{1F1FF}]|[#*0-9]\x{FE0F}?\x{20E3})/u', $name );
+    $emoji = cp_term_starts_with_emoji( $name );
     $check( ! $emoji_seen || $emoji, 'Text term follows an emoji term in the cloud.' );
     $emoji_seen = $emoji_seen || $emoji;
   }
@@ -101,7 +101,7 @@ try {
   // Inject explicit fixtures without saving terms or depending on site content.
   $seed = get_terms( array( 'taxonomy' => 'post_tag', 'number' => 1 ) )[0];
   $fixtures = array();
-  foreach ( array( '🐚', '&#x1f331;', '&#11088;', 'Alpha fixture', 'Zulu fixture' ) as $name ) {
+  foreach ( array( '🐚', '&#x1f331;', '&#11088;', '🇬🇧', '1️⃣', ' ☕', 'Alpha fixture', 'Zulu fixture' ) as $name ) {
     $fixture = clone $seed;
     $fixture->name = $name;
     $fixture->count = 5;
@@ -112,7 +112,7 @@ try {
   try {
     $fixture_html = get_notebook_index( array( 'post_tag' ), true, 1 );
     $check( strpos( $fixture_html, 'Alpha fixture' ) < strpos( $fixture_html, 'Zulu fixture' ), 'Text order changed.' );
-    foreach ( array( '🐚', '&#x1f331;', '&#11088;' ) as $emoji_name ) {
+    foreach ( array( '🐚', '&#x1f331;', '&#11088;', '🇬🇧', '1️⃣', ' ☕' ) as $emoji_name ) {
       $check( strpos( $fixture_html, 'Zulu fixture' ) < strpos( $fixture_html, $emoji_name ), 'Literal or encoded emoji did not move to the end.' );
     }
     $check( false !== strpos( $fixture_html, 'Tag: Alpha fixture, 5 posts' ), 'Cloud taxonomy label missing.' );
